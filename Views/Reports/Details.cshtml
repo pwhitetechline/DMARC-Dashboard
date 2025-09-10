@@ -1,0 +1,174 @@
+@model DMARCDashboard.Models.Report
+@{
+    ViewData["Title"] = $"Report Details - {Model.OrgName}";
+}
+
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h1 class="h3 mb-0">
+            <i class="fas fa-file-alt text-primary me-2"></i>Report Details
+        </h1>
+        <p class="text-muted">@Model.OrgName - @Model.Domain</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left me-1"></i>Back to Reports
+        </a>
+    </div>
+</div>
+
+<!-- Report Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="text-primary">@Model.TotalMessages.ToString("N0")</h3>
+                <p class="text-muted mb-0">Total Messages</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="@(Model.PassRate >= 95 ? "text-success" : Model.PassRate >= 80 ? "text-warning" : "text-danger")">
+                    @Model.PassRate.ToString("F1")%
+                </h3>
+                <p class="text-muted mb-0">Pass Rate</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <h3 class="text-info">@Model.Records.Count</h3>
+                <p class="text-muted mb-0">Unique Sources</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <span class="badge @(Model.P == "reject" ? "bg-danger" : Model.P == "quarantine" ? "bg-warning" : "bg-secondary") fs-6">
+                    @Model.P?.ToUpper()
+                </span>
+                <p class="text-muted mb-0 mt-2">DMARC Policy</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Information -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0">Report Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td><strong>Report ID:</strong></td>
+                        <td><code>@Model.ReportId</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Organization:</strong></td>
+                        <td>@Model.OrgName</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Email:</strong></td>
+                        <td>@Model.Email</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Domain:</strong></td>
+                        <td><code>@Model.Domain</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Report Period:</strong></td>
+                        <td>@Model.BeginDateTime?.ToString("MM/dd/yyyy") - @Model.EndDateTime?.ToString("MM/dd/yyyy")</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0">DMARC Policy</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td><strong>Policy (p):</strong></td>
+                        <td><span class="badge @(Model.P == "reject" ? "bg-danger" : Model.P == "quarantine" ? "bg-warning" : "bg-secondary")">@Model.P</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Subdomain Policy (sp):</strong></td>
+                        <td><span class="badge @(Model.Sp == "reject" ? "bg-danger" : Model.Sp == "quarantine" ? "bg-warning" : "bg-secondary")">@Model.Sp</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>DKIM Alignment:</strong></td>
+                        <td><code>@Model.Adkim</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>SPF Alignment:</strong></td>
+                        <td><code>@Model.Aspf</code></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Percentage:</strong></td>
+                        <td>@Model.Pct%</td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Records Table -->
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-transparent">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list me-2"></i>Authentication Records
+        </h5>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-light">
+                    <tr>
+                        <th>Source IP</th>
+                        <th>Count</th>
+                        <th>Disposition</th>
+                        <th>DKIM</th>
+                        <th>SPF</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model.Records.OrderByDescending(r => r.Count))
+                    {
+                        <tr>
+                            <td><code>@record.SourceIp</code></td>
+                            <td><span class="badge bg-primary">@record.Count?.ToString("N0")</span></td>
+                            <td><span class="badge bg-secondary">@record.Disposition</span></td>
+                            <td>
+                                <span class="badge @(record.DkimPolicy == "pass" ? "bg-success" : "bg-danger")">
+                                    @record.DkimPolicy
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge @(record.SpfPolicy == "pass" ? "bg-success" : "bg-danger")">
+                                    @record.SpfPolicy
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-@record.StatusClass">
+                                    @record.AuthStatus
+                                </span>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

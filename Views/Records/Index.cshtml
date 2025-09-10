@@ -1,0 +1,151 @@
+@model IEnumerable<DMARCDashboard.Models.Record>
+@{
+    ViewData["Title"] = "Records";
+}
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <h1 class="h3 mb-0">
+            <i class="fas fa-list text-primary me-2"></i>Authentication Records
+        </h1>
+        <p class="text-muted">Detailed view of all DMARC records</p>
+    </div>
+    <div class="col-md-6">
+        <form method="get" class="row g-2">
+            <div class="col-md-6">
+                <input type="search" name="search" value="@ViewBag.CurrentSearch" 
+                       class="form-control" placeholder="Search records...">
+            </div>
+            <div class="col-md-4">
+                <select name="authStatus" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="pass" selected="@(ViewBag.CurrentAuthStatus == "pass")">Pass</option>
+                    <option value="fail" selected="@(ViewBag.CurrentAuthStatus == "fail")">Fail</option>
+                    <option value="partial" selected="@(ViewBag.CurrentAuthStatus == "partial")">Partial</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-search"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover table-sm">
+                <thead class="table-light">
+                    <tr>
+                        <th>
+                            <a asp-action="Index" asp-route-sortBy="ip" 
+                               asp-route-sortOrder="@(ViewBag.CurrentSort == "ip" && ViewBag.CurrentOrder != "desc" ? "desc" : "asc")"
+                               asp-route-search="@ViewBag.CurrentSearch"
+                               asp-route-authStatus="@ViewBag.CurrentAuthStatus"
+                               class="text-decoration-none">
+                                Source IP
+                                @if (ViewBag.CurrentSort == "ip")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.CurrentOrder == "desc" ? "down" : "up")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>
+                            <a asp-action="Index" asp-route-sortBy="count" 
+                               asp-route-sortOrder="@(ViewBag.CurrentSort == "count" && ViewBag.CurrentOrder != "desc" ? "desc" : "asc")"
+                               asp-route-search="@ViewBag.CurrentSearch"
+                               asp-route-authStatus="@ViewBag.CurrentAuthStatus"
+                               class="text-decoration-none">
+                                Count
+                                @if (ViewBag.CurrentSort == "count")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.CurrentOrder == "desc" ? "down" : "up")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>Disposition</th>
+                        <th>
+                            <a asp-action="Index" asp-route-sortBy="dkim" 
+                               asp-route-sortOrder="@(ViewBag.CurrentSort == "dkim" && ViewBag.CurrentOrder != "desc" ? "desc" : "asc")"
+                               asp-route-search="@ViewBag.CurrentSearch"
+                               asp-route-authStatus="@ViewBag.CurrentAuthStatus"
+                               class="text-decoration-none">
+                                DKIM
+                                @if (ViewBag.CurrentSort == "dkim")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.CurrentOrder == "desc" ? "down" : "up")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>
+                            <a asp-action="Index" asp-route-sortBy="spf" 
+                               asp-route-sortOrder="@(ViewBag.CurrentSort == "spf" && ViewBag.CurrentOrder != "desc" ? "desc" : "asc")"
+                               asp-route-search="@ViewBag.CurrentSearch"
+                               asp-route-authStatus="@ViewBag.CurrentAuthStatus"
+                               class="text-decoration-none">
+                                SPF
+                                @if (ViewBag.CurrentSort == "spf")
+                                {
+                                    <i class="fas fa-sort-@(ViewBag.CurrentOrder == "desc" ? "down" : "up")"></i>
+                                }
+                            </a>
+                        </th>
+                        <th>Status</th>
+                        <th>Header From</th>
+                        <th>Organization</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var record in Model)
+                    {
+                        <tr>
+                            <td><code class="small">@record.SourceIp</code></td>
+                            <td><span class="badge bg-primary">@record.Count?.ToString("N0")</span></td>
+                            <td><span class="badge bg-secondary small">@record.Disposition</span></td>
+                            <td>
+                                <span class="badge @(record.DkimPolicy == "pass" ? "bg-success" : "bg-danger") small">
+                                    @record.DkimPolicy
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge @(record.SpfPolicy == "pass" ? "bg-success" : "bg-danger") small">
+                                    @record.SpfPolicy
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-@record.StatusClass small">
+                                    @record.AuthStatus
+                                </span>
+                            </td>
+                            <td><code class="small">@record.HeaderFrom</code></td>
+                            <td class="small">@record.Report?.OrgName</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        @if (ViewBag.TotalPages > 1)
+        {
+            <nav aria-label="Records pagination">
+                <ul class="pagination justify-content-center">
+                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                    {
+                        <li class="page-item @(i == ViewBag.CurrentPage ? "active" : "")">
+                            <a class="page-link" 
+                               asp-action="Index" 
+                               asp-route-page="@i"
+                               asp-route-search="@ViewBag.CurrentSearch"
+                               asp-route-authStatus="@ViewBag.CurrentAuthStatus"
+                               asp-route-sortBy="@ViewBag.CurrentSort"
+                               asp-route-sortOrder="@ViewBag.CurrentOrder">@i</a>
+                        </li>
+                    }
+                </ul>
+            </nav>
+        }
+    </div>
+</div>

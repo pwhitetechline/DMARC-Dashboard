@@ -1,0 +1,259 @@
+@model DMARCDashboard.Controllers.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <h1 class="h3 mb-0">
+            <i class="fas fa-tachometer-alt text-primary me-2"></i>DMARC Dashboard
+        </h1>
+        <p class="text-muted">Email authentication monitoring and reporting</p>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card card-stats border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title text-muted mb-0">Total Reports</h5>
+                        <h2 class="text-primary mb-0">@Model.TotalReports.ToString("N0")</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-file-alt fa-2x text-primary opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stats border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title text-muted mb-0">Total Messages</h5>
+                        <h2 class="text-info mb-0">@Model.TotalMessages.ToString("N0")</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-envelope fa-2x text-info opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stats border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title text-muted mb-0">Pass Rate</h5>
+                        <h2 class="@(Model.PassRate >= 95 ? "text-success" : Model.PassRate >= 80 ? "text-warning" : "text-danger") mb-0">
+                            @Model.PassRate.ToString("F1")%
+                        </h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x @(Model.PassRate >= 95 ? "text-success" : Model.PassRate >= 80 ? "text-warning" : "text-danger") opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card card-stats border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title text-muted mb-0">Domain</h5>
+                        <h2 class="text-dark mb-0">updatehound.com</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-globe fa-2x text-dark opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row mb-4">
+    <div class="col-md-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-line me-2"></i>Message Volume Trend
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="messageChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-pie me-2"></i>Authentication Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="authChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tables Row -->
+<div class="row">
+    <div class="col-md-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-clock me-2"></i>Recent Reports
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Organization</th>
+                                <th>Messages</th>
+                                <th>Pass Rate</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var report in Model.RecentReports)
+                            {
+                                <tr>
+                                    <td>
+                                        <strong>@report.OrgName</strong><br>
+                                        <small class="text-muted">@report.Domain</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">@report.TotalMessages.ToString("N0")</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge @(report.PassRate >= 95 ? "bg-success" : report.PassRate >= 80 ? "bg-warning" : "bg-danger")">
+                                            @report.PassRate.ToString("F1")%
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small>@report.BeginDateTime?.ToString("MM/dd/yyyy")</small>
+                                    </td>
+                                    <td>
+                                        <a asp-controller="Reports" asp-action="Details" asp-route-id="@report.Id" 
+                                           class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-network-wired me-2"></i>Top Source IPs
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th>IP Address</th>
+                                <th>Messages</th>
+                                <th>Pass Rate</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ip in Model.TopSourceIPs)
+                            {
+                                <tr>
+                                    <td>
+                                        <code>@ip.SourceIP</code>
+                                    </td>
+                                    <td>
+                                        @ip.MessageCount.ToString("N0")
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar @(ip.PassRate >= 95 ? "bg-success" : ip.PassRate >= 80 ? "bg-warning" : "bg-danger")" 
+                                                 style="width: @ip.PassRate%">
+                                                @ip.PassRate.ToString("F0")%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+// Message Volume Chart
+fetch('/Dashboard/GetChartData')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('messageChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: data,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    });
+
+// Authentication Status Chart
+fetch('/Dashboard/GetAuthStatusData')
+    .then(response => response.json())
+    .then(data => {
+        const ctx = document.getElementById('authChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: data,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                }
+            }
+        });
+    });
+</script>
+}
